@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Booking #{{ booking.id }}</h1>
+<p class="text-muted small mb-4">Window: {{ booking.start_time.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ booking.end_time.strftime('%Y-%m-%d %H:%M') }} UTC</p>
+
+<div class="card shadow-sm mb-4 col-lg-8">
+  <div class="card-body">
+    <table class="table table-sm">
+      <tr><th class="w-25">Server</th><td>{{ booking.server.name }} ({{ booking.server.operating_system }})</td></tr>
+      <tr><th>Status</th><td><span class="badge text-bg-{{ booking.status|badge_class }}">{{ booking.status }}</span></td></tr>
+      <tr><th>Purpose</th><td>{{ booking.purpose }}</td></tr>
+      {% if booking.admin_note %}<tr><th>Admin note</th><td>{{ booking.admin_note }}</td></tr>{% endif %}
+      <tr><th>Submitted</th><td>{{ booking.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>
+    </table>
+
+    {% if booking.status in ('pending', 'approved') %}
+    <form method="post" action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}"
+          onsubmit="return confirm('Cancel this booking?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm" type="submit">Cancel booking</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if booking.attachments %}
+<div class="card shadow-sm mb-4 col-lg-8">
+  <div class="card-header">Attachments</div>
+  <ul class="list-group list-group-flush">
+    {% for a in booking.attachments %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>{{ a.original_filename }} <span class="text-muted small">({{ (a.file_size / 1024)|round(1) }} KB, {{ a.content_type }})</span></span>
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('student.download_attachment', booking_id=booking.id, attachment_id=a.id) }}">Download</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="card shadow-sm col-lg-8">
+  <div class="card-header">Status history</div>
+  <ul class="list-group list-group-flush">
+    {% for e in booking.status_history %}
+    <li class="list-group-item small">
+      {{ e.created_at.strftime('%Y-%m-%d %H:%M') }} UTC &mdash; <strong>{{ e.from_status }} &rarr; {{ e.to_status }}</strong>
+      {% if e.note %}<span class="text-muted"> &middot; {{ e.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

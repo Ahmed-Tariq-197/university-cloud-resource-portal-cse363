@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph External[External MCP clients]
+    Claude[Claude custom connector]
+    Codex[Codex MCP client]
+  end
+
+  Browser[Student browser] --> Web[Existing Flask portal]
+  Web --> Agent[Built-in AI Agent<br/>dynamic tool discovery + tool loop]
+  Agent -->|short-lived user JWT<br/>private Compose network| Auth[Bearer Auth + Role Check<br/>token-to-user/role mapping]
+
+  Claude -->|HTTPS :443<br/>Authorization: Bearer API token| Tunnel[ngrok HTTPS edge<br/>public TLS endpoint]
+  Codex -->|HTTPS :443<br/>Authorization: Bearer API token| Tunnel
+  Tunnel -->|ngrok forwards to loopback<br/>127.0.0.1:8001/mcp| Auth
+
+  Auth --> MCP[MCP Server<br/>Streamable HTTP /mcp]
+  MCP --> Tools[Five typed MCP tools]
+  Tools --> Services[Existing Flask application<br/>service layer]
+  Services --> DB[(PostgreSQL 16<br/>internal only :5432)]
+
+  Web --> DB
+
+  classDef client fill:#eaf2ff,stroke:#4169a1,color:#172b4d
+  classDef security fill:#fff1e6,stroke:#c76a22,color:#4a2b13
+  classDef app fill:#e9f5ee,stroke:#37875b,color:#143b27
+  classDef data fill:#f0edff,stroke:#7055a5,color:#2b2052
+  class Claude,Codex,Browser client
+  class Tunnel,Auth security
+  class Web,Agent,MCP,Tools,Services app
+  class DB data
+
+  %% The core AWS EC2/EBS/S3 deployment is documented separately in aws_deployed_architecture.svg.
+  %% The recorded bonus MCP demo uses a local Docker host exposed via ngrok, not an EC2 reverse proxy.

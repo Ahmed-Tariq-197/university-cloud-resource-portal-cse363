@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Student Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-2 fw-bold">{{ counts.available }}</div><div class="text-muted small">Available servers</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-2 fw-bold">{{ counts.pending }}</div><div class="text-muted small">Pending requests</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-2 fw-bold">{{ counts.approved }}</div><div class="text-muted small">Approved</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-2 fw-bold">{{ counts.rejected }}</div><div class="text-muted small">Rejected</div>
+  </div></div></div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+  <a class="btn btn-dark" href="{{ url_for('student.servers') }}">Browse servers</a>
+  <a class="btn btn-outline-dark" href="{{ url_for('student.bookings') }}">My booking history</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">Recent booking activity</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>#</th><th>Server</th><th>Window (UTC)</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for b in recent %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td>{{ b.server.name }}</td>
+          <td>{{ b.start_time.strftime('%m-%d %H:%M') }} &rarr; {{ b.end_time.strftime('%m-%d %H:%M') }}</td>
+          <td><span class="badge text-bg-{{ b.status|badge_class }}">{{ b.status }}</span></td>
+          <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('student.booking_detail', booking_id=b.id) }}">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-muted">No bookings yet. Browse servers to create your first request.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

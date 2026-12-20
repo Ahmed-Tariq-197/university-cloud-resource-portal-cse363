@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Booking #{{ booking.id }}</h1>
+<p class="text-muted small">
+  Submitted {{ booking.created_at.strftime('%Y-%m-%d %H:%M') }} UTC by
+  {% if booking.student.role == 'student' %}
+    <a href="{{ url_for('admin.user_detail', user_id=booking.student.id) }}">{{ booking.student.name }}</a>
+  {% else %}
+    {{ booking.student.name }}
+  {% endif %}
+  ({{ booking.student.email }})
+</p>
+
+<div class="card shadow-sm mb-4 col-lg-8">
+  <div class="card-body">
+    <table class="table table-sm">
+      <tr><th class="w-25">Server</th><td>{{ booking.server.name }} &mdash; {{ booking.server.cpu_cores }} vCPU / {{ booking.server.ram_gb }} GB / {{ booking.server.storage_gb }} GB ({{ booking.server.operating_system }})</td></tr>
+      <tr><th>Window (UTC)</th><td>{{ booking.start_time.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ booking.end_time.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+      <tr><th>Status</th><td><span class="badge text-bg-{{ booking.status|badge_class }}">{{ booking.status }}</span></td></tr>
+      <tr><th>Purpose</th><td>{{ booking.purpose }}</td></tr>
+      {% if booking.admin_note %}<tr><th>Admin note</th><td>{{ booking.admin_note }}</td></tr>{% endif %}
+    </table>
+
+    {% if booking.status == 'pending' %}
+    <form method="post" class="mb-2" action="{{ url_for('admin.approve', booking_id=booking.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="input-group">
+        <input class="form-control" name="note" placeholder="Optional approval note">
+        <button class="btn btn-success" type="submit">Approve</button>
+      </div>
+      <div class="form-text">Approval re-checks time conflicts and server status at this moment; the database rejects overlapping approvals.</div>
+    </form>
+    <form method="post" action="{{ url_for('admin.reject', booking_id=booking.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="input-group">
+        <input class="form-control" name="note" placeholder="Rejection reason (required)" required>
+        <button class="btn btn-danger" type="submit">Reject</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if booking.attachments %}
+<div class="card shadow-sm mb-4 col-lg-8">
+  <div class="card-header">Attachments</div>
+  <ul class="list-group list-group-flush">
+    {% for a in booking.attachments %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>{{ a.original_filename }} <span class="text-muted small">({{ (a.file_size / 1024)|round(1) }} KB, {{ a.content_type }})</span></span>
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.download_attachment', booking_id=booking.id, attachment_id=a.id) }}">Download</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-4 col-lg-8">
+  <div class="card-header">Simulated usage (derived from booking records)</div>
+  <ul class="list-group list-group-flush">
+    {% for u in booking.usage_logs %}
+    <li class="list-group-item small">
+      {{ u.actual_start.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ u.actual_end.strftime('%Y-%m-%d %H:%M') }} UTC &mdash; {{ u.status }}
+    </li>
+    {% else %}
+    <li class="list-group-item small text-muted">No usage scheduled (booking not approved).</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card shadow-sm col-lg-8">
+  <div class="card-header">Status history</div>
+  <ul class="list-group list-group-flush">
+    {% for e in booking.status_history %}
+    <li class="list-group-item small">
+      {{ e.created_at.strftime('%Y-%m-%d %H:%M') }} UTC &mdash; <strong>{{ e.from_status }} &rarr; {{ e.to_status }}</strong>
+      {% if e.note %}<span class="text-muted"> &middot; {{ e.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

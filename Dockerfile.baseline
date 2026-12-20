@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# ---------------------------------------------------------------------------
+# BASELINE image (intentionally unoptimized) — used ONLY to produce the
+# measured before/after comparison documented in docs/DOCKER_GUIDE.md.
+# Stage-1 build: single stage, root user, Flask development server.
+# ---------------------------------------------------------------------------
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+CMD ["python", "run.py"]

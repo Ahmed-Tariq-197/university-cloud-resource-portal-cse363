@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">Sign in</h1>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            {{ form.email(class="form-control", id="email", placeholder="you@example.edu") }}
+            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            {{ form.password(class="form-control", id="password") }}
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn-dark w-100">Log in</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">
+          Accounts are provisioned by administrators. Synthetic test accounts only.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

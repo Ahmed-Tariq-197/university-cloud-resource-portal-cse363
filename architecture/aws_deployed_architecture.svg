@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 980" width="1440" height="980" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0369a1"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#c2410c"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1440" height="980" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1440" height="64" fill="#0f172a"/>
+  <text x="32" y="29" fill="#ffffff" font-size="20" font-weight="700">University Cloud Resource Management Portal (CSE363) — Deployed AWS Architecture</text>
+  <text x="32" y="50" fill="#cbd5e1" font-size="13">Region: us-east-1 | Account: &lt;AWS_ACCOUNT_ID&gt; (AWS Academy Learner Lab) | Phase 1 + Phase 2 Student Management Deployed &amp; Verified</text>
+
+  <!-- Clear Top Corridor for Browser <-> S3 Presigned GET (y=74..108) -->
+  <path d="M 185 112 L 185 88 L 1250 88 L 1250 110" stroke="#c2410c" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrowOrange)"/>
+  <rect x="445" y="75" width="550" height="22" rx="4" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="720" y="90" text-anchor="middle" fill="#9a3412" font-size="11.5" font-weight="600">Presigned S3 GET URLs (300s TTL · TLS) — Direct Anonymous S3 Access Blocked (HTTP 403)</text>
+
+  <!-- External Actors Row (y=114..194) -->
+  <rect x="40" y="114" width="290" height="80" rx="10" fill="#ffffff" stroke="#0369a1" stroke-width="2" filter="url(#shadow)"/>
+  <text x="185" y="139" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Students &amp; Administrators</text>
+  <text x="185" y="158" text-anchor="middle" fill="#334155" font-size="12">Web Browser Access via Public IP</text>
+  <text x="185" y="177" text-anchor="middle" fill="#0369a1" font-size="11.5" font-weight="600">HTTP :80 (Last observed IP: &lt;PUBLIC_IP&gt;)</text>
+
+  <rect x="380" y="114" width="310" height="80" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="2" filter="url(#shadow)"/>
+  <text x="535" y="139" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">AWS Systems Manager (SSM)</text>
+  <text x="535" y="158" text-anchor="middle" fill="#334155" font-size="12">Session Manager / Run Command (:443)</text>
+  <text x="535" y="177" text-anchor="middle" fill="#15803d" font-size="11.5" font-weight="600">Replaces Public SSH (Port 22 Closed)</text>
+
+  <rect x="740" y="114" width="320" height="80" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <text x="900" y="139" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">IAM Role (Pre-Provisioned)</text>
+  <text x="900" y="158" text-anchor="middle" fill="#334155" font-size="12">LabInstanceProfile -> LabRole</text>
+  <text x="900" y="177" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="600">Keyless Credentials via IMDSv2 (HopLimit=2)</text>
+
+  <rect x="1100" y="114" width="300" height="80" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1250" y="139" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Amazon S3 (Object Storage)</text>
+  <text x="1250" y="158" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">&lt;S3_BUCKET_NAME&gt;</text>
+  <text x="1250" y="177" text-anchor="middle" fill="#9a3412" font-size="11">Private · BPA 4/4 · Versioning · AES256</text>
+
+  <!-- VPC Container (y=232..910) -->
+  <rect x="40" y="232" width="1360" height="680" rx="14" fill="#eef2ff" stroke="#3730a3" stroke-width="2.5"/>
+  <rect x="735" y="242" width="540" height="26" rx="4" fill="#eef2ff"/>
+  <text x="1005" y="260" text-anchor="middle" fill="#1e1b4b" font-size="15" font-weight="700">Amazon VPC: &lt;VPC_ID&gt; (CIDR: 10.0.0.0/16 · us-east-1)</text>
+
+  <!-- IGW & Blocked Boxes (y=282..340) -->
+  <rect x="64" y="282" width="236" height="58" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
+  <text x="182" y="305" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Internet Gateway</text>
+  <text x="182" y="324" text-anchor="middle" fill="#334155" font-size="12">&lt;INTERNET_GATEWAY_ID&gt;</text>
+
+  <rect x="330" y="282" width="380" height="58" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="520" y="305" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="700">Blocked Inbound Paths (Verified T6)</text>
+  <text x="520" y="324" text-anchor="middle" fill="#7f1d1d" font-size="11.5">TCP 5432 Blocked | TCP 22 Blocked | Anonymous S3 GET 403</text>
+
+  <!-- Public Subnet (y=364..892) -->
+  <rect x="64" y="364" width="904" height="528" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+  <text x="128" y="390" fill="#14532d" font-size="14" font-weight="700">Public Subnet: &lt;PUBLIC_SUBNET_ID&gt; (10.0.1.0/24 · us-east-1a)</text>
+  <text x="128" y="409" fill="#166534" font-size="12">Route Table &lt;PUBLIC_ROUTE_TABLE_ID&gt;: 10.0.0.0/16 -> local | 0.0.0.0/0 -> &lt;INTERNET_GATEWAY_ID&gt;</text>
+
+  <!-- Security Group (y=424..874) -->
+  <rect x="84" y="424" width="864" height="450" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="128" y="447" fill="#115e59" font-size="12.5" font-weight="700">Security Group: &lt;SECURITY_GROUP_ID&gt; (portal-web) — Inbound: TCP 80 (0.0.0.0/0) ONLY | Outbound: All (-1)</text>
+
+  <!-- EC2 Host (y=462..856) -->
+  <rect x="104" y="462" width="824" height="394" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+  <text x="128" y="486" fill="#0f172a" font-size="13" font-weight="700">EC2 Instance: &lt;EC2_INSTANCE_ID&gt; (t3.medium · 2 vCPU / 3835 MiB · AL2023 &lt;AMI_ID&gt;)</text>
+  <text x="128" y="505" fill="#475569" font-size="11.5">Private IP: &lt;PRIVATE_IP&gt; | IMDSv2 Required (HttpTokens=required) | SSM Agent v3.3.5828.0 Online | Root EBS: &lt;ROOT_VOLUME_ID&gt; (8 GiB gp3)</text>
+
+  <!-- Docker Compose Bridge -->
+  <rect x="124" y="524" width="784" height="170" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="142" y="546" fill="#0c4a6e" font-size="12.5" font-weight="700">Docker Compose Bridge Network: portal-net (Two Cooperating Services)</text>
+
+  <!-- Web Container -->
+  <rect x="142" y="560" width="352" height="114" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
+  <text x="318" y="582" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">cloud-portal-web-1 (App Container)</text>
+  <text x="318" y="601" text-anchor="middle" fill="#334155" font-size="11.5">Image: cloud-portal-web:latest (215 MB Phase 2)</text>
+  <text x="318" y="618" text-anchor="middle" fill="#334155" font-size="11.5">Flask 3 + Gunicorn (2 workers) · Non-root uid=10001</text>
+  <text x="318" y="636" text-anchor="middle" fill="#0369a1" font-size="11.5" font-weight="600">Port 0.0.0.0:80 -> 80/tcp · Healthcheck /healthz</text>
+  <text x="318" y="655" text-anchor="middle" fill="#64748b" font-size="10.5">Backup Tag Preserved: phase1-backup-20261212</text>
+
+  <!-- DB Container -->
+  <rect x="538" y="560" width="352" height="114" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="714" y="582" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">cloud-portal-db-1 (PostgreSQL Container)</text>
+  <text x="714" y="601" text-anchor="middle" fill="#334155" font-size="11.5">Image: postgres:16-alpine (PostgreSQL 16 + btree_gist)</text>
+  <text x="714" y="618" text-anchor="middle" fill="#334155" font-size="11.5">Alembic Head: 9c4d1e7a3b2f | Exclusion Constraint Active</text>
+  <text x="714" y="636" text-anchor="middle" fill="#b91c1c" font-size="11.5" font-weight="600">5432/tcp Internal Only (NO Host Port Published)</text>
+  <text x="714" y="655" text-anchor="middle" fill="#64748b" font-size="10.5">pg_isready Healthcheck | Baseline: 4 users, 6 servers</text>
+
+  <!-- EBS Bind & Snapshot Box -->
+  <rect x="142" y="726" width="500" height="108" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="392" y="750" text-anchor="middle" fill="#78350f" font-size="13" font-weight="700">Persistent Data EBS Volume: &lt;DATA_VOLUME_ID&gt;</text>
+  <text x="392" y="770" text-anchor="middle" fill="#78350f" font-size="11.5">10 GiB gp3 Encrypted | /dev/sdf -> /dev/nvme1n1 (ext4, UUID b3169249-...)</text>
+  <text x="392" y="789" text-anchor="middle" fill="#78350f" font-size="11.5">Mounted: /mnt/ebs-pgdata -> Docker Bind Mount /var/lib/postgresql/data</text>
+  <text x="392" y="809" text-anchor="middle" fill="#92400e" font-size="11" font-weight="600">Logical Dump: /mnt/ebs-pgdata/backups/pre-phase2-.../ (pg_restore verified)</text>
+
+  <rect x="664" y="726" width="244" height="108" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="786" y="750" text-anchor="middle" fill="#78350f" font-size="12.5" font-weight="700">EBS Snapshots Retained</text>
+  <text x="786" y="772" text-anchor="middle" fill="#334155" font-size="11.5">&lt;SNAPSHOT_ID_1&gt;</text>
+  <text x="786" y="788" text-anchor="middle" fill="#64748b" font-size="10.5">(Pre-Phase2 · 2026-12-12)</text>
+  <text x="786" y="808" text-anchor="middle" fill="#334155" font-size="11.5">&lt;SNAPSHOT_ID_2&gt;</text>
+  <text x="786" y="824" text-anchor="middle" fill="#64748b" font-size="10.5">(Phase 1 · 2026-12-07)</text>
+
+  <!-- Private Subnet (y=364..892, shifted slightly right for clean vertical routing gutter at x=984) -->
+  <rect x="1008" y="364" width="372" height="528" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="7,4"/>
+  <text x="1194" y="394" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">Private Subnet (Reserved)</text>
+  <text x="1194" y="414" text-anchor="middle" fill="#334155" font-size="12">&lt;PRIVATE_SUBNET_ID&gt;</text>
+  <text x="1194" y="432" text-anchor="middle" fill="#334155" font-size="12">CIDR: 10.0.2.0/24 · us-east-1a</text>
+
+  <rect x="1028" y="458" width="332" height="90" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1194" y="484" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Route Table: &lt;PRIVATE_ROUTE_TABLE_ID&gt;</text>
+  <text x="1194" y="504" text-anchor="middle" fill="#334155" font-size="11.5">10.0.0.0/16 -> local ONLY</text>
+  <text x="1194" y="524" text-anchor="middle" fill="#b91c1c" font-size="11.5" font-weight="600">NO IGW Route · NO NAT Gateway</text>
+
+  <rect x="1028" y="576" width="332" height="134" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="1194" y="602" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="700">Scope Accuracy Note</text>
+  <text x="1194" y="626" text-anchor="middle" fill="#451a03" font-size="11.5">Tag: Tier=private-reserved-empty</text>
+  <text x="1194" y="646" text-anchor="middle" fill="#451a03" font-size="11.5">Intentionally empty in this single-EC2</text>
+  <text x="1194" y="666" text-anchor="middle" fill="#451a03" font-size="11.5">deployment. PostgreSQL runs inside</text>
+  <text x="1194" y="686" text-anchor="middle" fill="#451a03" font-size="11.5">cloud-portal-db-1 on EC2 (left).</text>
+
+  <!-- Clean Gutter-Routed Connection Arrows -->
+  <!-- User -> IGW -->
+  <line x1="182" y1="194" x2="182" y2="279" stroke="#0369a1" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <!-- Blocked probe routed right between top boxes to Blocked card without hitting VPC header -->
+  <path d="M 330 165 L 354 165 L 354 279" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="4,4" fill="none" marker-end="url(#arrowRed)"/>
+  <!-- IGW -> Web Container via clean left gutter x=94..116 -->
+  <path d="M 114 340 L 114 614 L 139 614" stroke="#0369a1" stroke-width="2.5" fill="none" marker-end="url(#arrowBlue)"/>
+  <!-- SSM -> EC2 via top-right corridor (x=835 avoids SG text) -->
+  <path d="M 535 194 L 535 212 L 835 212 L 835 459" stroke="#15803d" stroke-width="2.2" fill="none" marker-end="url(#arrowGreen)"/>
+  <!-- Web -> DB -->
+  <line x1="494" y1="617" x2="535" y2="617" stroke="#1e293b" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="515" y="608" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">:5432</text>
+  <!-- DB -> EBS -->
+  <path d="M 714 674 L 714 705 L 540 705 L 540 723" stroke="#b45309" stroke-width="2.2" fill="none" marker-end="url(#arrow)"/>
+  <!-- EBS -> Snapshots -->
+  <line x1="642" y1="780" x2="661" y2="780" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- EC2/IAM keyless role lookup -->
+  <line x1="900" y1="459" x2="900" y2="197" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+  <!-- Web Container -> S3 routed cleanly above Docker Compose Box at y=514 into right gutter x=986 -->
+  <path d="M 468 560 L 468 514 L 986 514 L 986 212 L 1250 212 L 1250 197" stroke="#c2410c" stroke-width="2.2" fill="none" marker-end="url(#arrowOrange)"/>
+
+  <!-- Footer Legend -->
+  <text x="40" y="936" fill="#334155" font-size="12" font-weight="700">Key Security Boundaries:</text>
+  <text x="40" y="956" fill="#475569" font-size="11.5">1. PostgreSQL port 5432 is unpublished on Docker host and absent from SG portal-web.  2. Private subnet 10.0.2.0/24 has local-only routing and hosts no active tier in MVP.  3. S3 BPA 4/4 enforced; LabRole used via IMDSv2 (no static keys).</text>
+</svg>

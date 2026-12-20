@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Student: {{ detail.student.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">{{ detail.student.name }}</h1>
+    <div class="small text-muted">
+      {{ detail.student.email }} &middot; Created {{ detail.student.created_at.strftime('%Y-%m-%d %H:%M') }} UTC
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if detail.student.is_active %}
+      <form method="post" action="{{ url_for('admin.deactivate_user', user_id=detail.student.id) }}" class="d-inline js-confirm"
+            data-confirm="Deactivate student {{ detail.student.email }}? Existing bookings and usage logs remain intact.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="return_to" value="detail">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate Account</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('admin.activate_user', user_id=detail.student.id) }}" class="d-inline js-confirm"
+            data-confirm="Reactivate student {{ detail.student.email }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="return_to" value="detail">
+        <button class="btn btn-sm btn-outline-success" type="submit">Reactivate Account</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.users') }}">All Students</a>
+  </div>
+</div>
+
+<div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
+  <span class="badge text-bg-{{ 'success' if detail.student.is_active else 'secondary' }}">
+    {{ 'active' if detail.student.is_active else 'inactive' }}
+  </span>
+  {% if detail.student.must_change_password %}
+    <span class="badge text-bg-warning">first-login password change required</span>
+  {% endif %}
+  {% if 'never_booked' in detail.categories %}
+    <span class="badge text-bg-light border text-dark">Never Booked</span>
+  {% else %}
+    {% if 'has_pending' in detail.categories %}<span class="badge text-bg-warning">Has Pending</span>{% endif %}
+    {% if 'has_approved' in detail.categories %}<span class="badge text-bg-success">Has Approved</span>{% endif %}
+    {% if 'has_rejected' in detail.categories %}<span class="badge text-bg-danger">Has Rejected</span>{% endif %}
+    {% if 'no_approval' in detail.categories %}<span class="badge text-bg-secondary">History Without Approval</span>{% endif %}
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  {% for label, value in [
+    ('Total Bookings', detail.summary.total),
+    ('Pending', detail.summary.pending),
+    ('Approved', detail.summary.approved),
+    ('Rejected', detail.summary.rejected),
+    ('Cancelled', detail.summary.cancelled)
+  ] %}
+  <div class="col-6 col-md">
+    <div class="card text-center shadow-sm">
+      <div class="card-body py-3">
+        <div class="fs-3 fw-bold">{{ value }}</div>
+        <div class="text-muted small">{{ label }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header">Booking History</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>#</th><th>Server</th><th>Window (UTC)</th><th>Status</th><th>Files</th><th></th></tr></thead>
+          <tbody>
+            {% for b in detail.bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>{{ b.server.name }}</td>
+              <td class="small">{{ b.start_time.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ b.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td><span class="badge text-bg-{{ b.status|badge_class }}">{{ b.status }}</span></td>
+              <td>{% if b.attachments %}<span class="badge text-bg-info">{{ b.attachments|length }}</span>{% else %}&mdash;{% endif %}</td>
+              <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">Review</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted">This student has never submitted a booking request.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header">Recent Booking Activity</div>
+      <ul class="list-group list-group-flush">
+        {% for ev, bk, srv in detail.events %}
+        <li class="list-group-item small">
+          <a href="{{ url_for('admin.booking_detail', booking_id=bk.id) }}">#{{ bk.id }} ({{ srv.name }})</a>:
+          {{ ev.from_status }} &rarr; <strong>{{ ev.to_status }}</strong>
+          {% if ev.note %}<div class="text-muted">{{ ev.note }}</div>{% endif %}
+          <div class="text-muted">{{ ev.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
+        </li>
+        {% else %}
+        <li class="list-group-item small text-muted">No booking activity recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll("form.js-confirm").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      if (!window.confirm(f.dataset.confirm)) e.preventDefault();
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+flowchart TB
+    USR["Students & Administrators\n(Browser HTTP :80)"]
+    ADM["Admin Workstation\n(AWS CLI / SSM Over HTTPS :443)"]
+    SSM["AWS Systems Manager\nSession Manager / Run Command"]
+    IAM["IAM Instance Profile\nLabInstanceProfile / LabRole\n(Keyless via IMDSv2)"]
+    S3[("Amazon S3 Bucket\nS3_BUCKET_NAME\nBPA 4/4 | Versioning | AES256")]
+    SNAP[("EBS Snapshots\nSNAPSHOT_ID_2\nSNAPSHOT_ID_1")]
+
+    subgraph VPC["Amazon VPC: VPC_ID (10.0.0.0/16 · us-east-1)"]
+        IGW["Internet Gateway\nINTERNET_GATEWAY_ID"]
+
+        subgraph PUB["Public Subnet: PUBLIC_SUBNET_ID (10.0.1.0/24 · us-east-1a)\nPublic RT: PUBLIC_ROUTE_TABLE_ID (0.0.0.0/0 -> igw)"]
+            subgraph SG["Security Group: SECURITY_GROUP_ID (portal-web)\nInbound: TCP 80 (0.0.0.0/0) ONLY | Closed: TCP 22 & TCP 5432"]
+                subgraph EC2["Amazon EC2: EC2_INSTANCE_ID (t3.medium · AL2023 · Private PRIVATE_IP · Ephemeral IP e.g. PUBLIC_IP)"]
+                    subgraph COMPOSE["Docker Compose Internal Bridge Network: portal-net"]
+                        WEB["cloud-portal-web-1\nFlask 3 + Gunicorn (2 workers)\n0.0.0.0:80 -> 80/tcp | uid=10001"]
+                        DB["cloud-portal-db-1\npostgres:16-alpine (Migration 9c4d1e7a3b2f)\n5432/tcp Internal Only (Unpublished)"]
+                    end
+                    ROOT[("Root EBS: ROOT_VOLUME_ID\n8 GiB gp3 Encrypted (/dev/xvda)")]
+                    EBS[("Data EBS: DATA_VOLUME_ID\n10 GiB gp3 Encrypted (/dev/sdf -> /dev/nvme1n1)\nMounted: /mnt/ebs-pgdata/pgdata")]
+                end
+            end
+        end
+
+        subgraph PRIV["Private Subnet: PRIVATE_SUBNET_ID (10.0.2.0/24 · us-east-1a)\nPrivate RT: PRIVATE_ROUTE_TABLE_ID (10.0.0.0/16 -> local ONLY · No IGW / No NAT GW)"]
+            RES["Reserved for Future Internal Tier\n(Intentionally Empty in Single-EC2 MVP;\nPostgreSQL is NOT deployed here)"]
+        end
+    end
+
+    USR -->|"HTTP :80 (Permitted)"| IGW
+    USR -.->|"TCP 5432 / TCP 22 (Blocked by SG)"| IGW
+    IGW --> WEB
+    ADM -->|"SSM Session (No SSH Port 22)"| SSM
+    SSM --> EC2
+    WEB -->|"Internal Compose DNS 'db':5432"| DB
+    DB -->|"Host Bind Mount"| EBS
+    EBS -.->|"EBS Snapshot Backup"| SNAP
+    WEB -->|"AWS SDK boto3 + LabRole"| IAM
+    WEB -->|"PutObject / Presigned GET (300s)"| S3
+    USR -->|"Direct Presigned S3 GET / Anonymous 403"| S3

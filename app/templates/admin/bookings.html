@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Booking Requests{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Booking Requests</h1>
+  <div class="btn-group">
+    <a class="btn btn-sm btn-outline-dark {% if not status %}active{% endif %}" href="{{ url_for('admin.bookings', student=student_q, server=server_q, date_from=date_from, date_to=date_to) }}">All</a>
+    {% for s in ['pending', 'approved', 'rejected', 'cancelled'] %}
+      <a class="btn btn-sm btn-outline-dark {% if status == s %}active{% endif %}" href="{{ url_for('admin.bookings', status=s, student=student_q, server=server_q, date_from=date_from, date_to=date_to) }}">{{ s|capitalize }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" action="{{ url_for('admin.bookings') }}" class="row g-2 align-items-end">
+      {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+      <div class="col-md-3">
+        <label class="form-label small" for="student_q">Student</label>
+        <input class="form-control" id="student_q" name="student" value="{{ student_q }}" placeholder="Name or email">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small" for="server_q">Server</label>
+        <input class="form-control" id="server_q" name="server" value="{{ server_q }}" placeholder="Server name">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small" for="date_from">From (UTC)</label>
+        <input class="form-control" id="date_from" name="date_from" type="date" value="{{ date_from }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small" for="date_to">To (UTC)</label>
+        <input class="form-control" id="date_to" name="date_to" type="date" value="{{ date_to }}">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-dark flex-fill" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('admin.bookings') }}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>#</th><th>Student</th><th>Server</th><th>Window (UTC)</th><th>Purpose / Note</th><th>Status</th><th>Files</th><th></th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td>
+            {% if b.student.role == 'student' %}
+              <a class="text-decoration-none" href="{{ url_for('admin.user_detail', user_id=b.student.id) }}">{{ b.student.name }}</a>
+            {% else %}
+              {{ b.student.name }}
+            {% endif %}
+          </td>
+          <td>{{ b.server.name }}</td>
+          <td class="small">{{ b.start_time.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ b.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="small">
+            {{ b.purpose|truncate(50) }}
+            {% if b.admin_note %}<div class="text-muted">Note: {{ b.admin_note|truncate(45) }}</div>{% endif %}
+          </td>
+          <td><span class="badge text-bg-{{ b.status|badge_class }}">{{ b.status }}</span></td>
+          <td>{% if b.attachments %}<span class="badge text-bg-info">{{ b.attachments|length }}</span>{% else %}&mdash;{% endif %}</td>
+          <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">Review</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-muted">No booking requests match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

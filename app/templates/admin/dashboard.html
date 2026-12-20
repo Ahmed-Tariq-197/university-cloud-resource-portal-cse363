@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Administrator Dashboard</h1>
+<div class="row g-3 mb-4">
+  {% for label, value in [('Users', counts.users), ('Servers', counts.servers), ('Pending', counts.pending),
+                          ('Approved', counts.approved), ('Rejected', counts.rejected)] %}
+  <div class="col-6 col-md">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold">{{ value }}</div><div class="text-muted small">{{ label }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">Student Activity Overview</h2>
+  <a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.users') }}">Manage Students</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value in [
+    ('Total Students', student_stats.total_students),
+    ('Active', student_stats.active_students),
+    ('Inactive', student_stats.inactive_students),
+    ('Have Booked', student_stats.students_who_booked),
+    ('Never Booked', student_stats.students_never_booked),
+    ('Pending Req', student_stats.students_with_pending),
+    ('Approved Req', student_stats.students_with_approved),
+    ('Rejected Req', student_stats.students_with_rejected)
+  ] %}
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body py-2">
+      <div class="fs-4 fw-bold">{{ value }}</div><div class="text-muted small">{{ label }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between">
+        <span>Recent booking requests</span>
+        <a class="small" href="{{ url_for('admin.bookings') }}">All bookings</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>#</th><th>Student</th><th>Server</th><th>Window (UTC)</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr class="table-link" data-href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">
+              <td>{{ b.id }}</td>
+              <td>
+                {% if b.student.role == 'student' %}
+                  <a class="text-decoration-none" href="{{ url_for('admin.user_detail', user_id=b.student.id) }}">{{ b.student.name }}</a>
+                {% else %}
+                  {{ b.student.name }}
+                {% endif %}
+              </td>
+              <td>{{ b.server.name }}</td>
+              <td>{{ b.start_time.strftime('%m-%d %H:%M') }} &rarr; {{ b.end_time.strftime('%m-%d %H:%M') }}</td>
+              <td><span class="badge text-bg-{{ b.status|badge_class }}">{{ b.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No bookings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">Recent activity</div>
+      <ul class="list-group list-group-flush">
+        {% for e in recent_events %}
+        <li class="list-group-item small">
+          <a href="{{ url_for('admin.booking_detail', booking_id=e.booking_id) }}">#{{ e.booking_id }}</a>
+          {{ e.from_status }} &rarr; <strong>{{ e.to_status }}</strong>
+          {% if e.name %}by {{ e.name }}{% endif %}
+          <span class="text-muted"> {{ e.created_at.strftime('%m-%d %H:%M') }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item small text-muted">No activity yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('tr.table-link').forEach(row => {
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => window.location = row.dataset.href);
+  });
+</script>
+{% endblock %}

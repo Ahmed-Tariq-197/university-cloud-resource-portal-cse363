@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">My Booking History</h1>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>#</th><th>Server</th><th>Window (UTC)</th><th>Purpose</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>{{ b.id }}</td>
+          <td>{{ b.server.name }}</td>
+          <td>{{ b.start_time.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ b.end_time.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ b.purpose|truncate(60) }}</td>
+          <td><span class="badge text-bg-{{ b.status|badge_class }}">{{ b.status }}</span></td>
+          <td>{{ b.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('student.booking_detail', booking_id=b.id) }}">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-muted">No bookings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+instance/
+
+# Coverage and test artifacts
+.coverage
+htmlcov/
+coverage.xml
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+terraform-state-backup.json
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Local credentials and keys
+.aws/
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local evidence, packages and build outputs
+.deliverables/
+deliverables/
+*.zip
+*.dump
+*.sql
+*.log
+instance/
+.cloud-attachments/
+.freebuff/
+.freebuffignore
+
+# Private academic material (contains roster IDs and AWS account/resource identifiers)
+/submission/
+/docs/evidence/
+/docs/final_submission/

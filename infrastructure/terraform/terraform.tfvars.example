@@ -1,0 +1,35 @@
+# Non-secret example input variables for local validation and planning.
+# Copy to terraform.tfvars (git-ignored) and replace placeholder values before
+# any manual Learner Lab deployment. NEVER commit terraform.tfvars or secrets.
+
+aws_region        = "us-east-1"
+availability_zone = "us-east-1a"
+project_name      = "cse363-portal"
+project_tag       = "CSE363"
+environment       = "demo"
+
+vpc_cidr            = "10.0.0.0/16"
+public_subnet_cidr  = "10.0.1.0/24"
+private_subnet_cidr = "10.0.2.0/24"
+
+# Replace 203.0.113.10/32 (RFC 5737 documentation IP) with your authorized
+# team public IPv4 address followed by /32 (curl https://checkip.amazonaws.com).
+allowed_ssh_cidr = "203.0.113.10/32"
+
+instance_type         = "t3.medium"
+instance_profile_name = "LabInstanceProfile"
+
+# Leave ami_id = null so a real deployment resolves the latest Amazon Linux 2023
+# AMI automatically through SSM Parameter Store (data.aws_ssm_parameter.al2023_ami).
+# Only set ami_id to a real Amazon Linux 2023 AMI ID from the EC2 Console if
+# ssm:GetParameter is unavailable in your Learner Lab session.
+ami_id   = null
+key_name = null
+
+root_volume_size_gb     = 8
+data_volume_size_gb     = 10
+data_volume_device_name = "/dev/sdf"
+
+# Replace with a globally unique lowercase S3 bucket name before apply.
+s3_bucket_name       = "cse363-portal-attachments-example-team"
+enable_s3_versioning = true

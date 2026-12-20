@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Browse Servers{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Simulated Server Inventory</h1>
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-6">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Search name, OS or description">
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="status">
+      <option value="">Any status</option>
+      {% for s in ['available', 'busy', 'maintenance'] %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-dark w-100" type="submit">Filter</button>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for server in servers %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h2 class="h5">{{ server.name }}</h2>
+          <span class="badge text-bg-{{ server.status|badge_class }}">{{ server.status }}</span>
+        </div>
+        <ul class="list-unstyled small text-muted mt-2 mb-2">
+          <li>{{ server.cpu_cores }} vCPU &middot; {{ server.ram_gb }} GB RAM &middot; {{ server.storage_gb }} GB disk</li>
+          <li>{{ server.operating_system }}</li>
+        </ul>
+        <p class="small mb-3">{{ server.description|truncate(110) }}</p>
+      </div>
+      <div class="card-footer bg-white d-flex gap-2">
+        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('student.server_detail', server_id=server.id) }}">Details</a>
+        {% if server.status == 'available' %}
+          <a class="btn btn-sm btn-dark" href="{{ url_for('student.new_booking', server_id=server.id) }}">Book</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-muted">No servers match your filters.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Manage Servers{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Server Inventory</h1>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Add a simulated server</div>
+  <div class="card-body">
+    <form method="post" class="row g-2" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="col-md-3">{{ form.name(class="form-control", placeholder="Name") }}</div>
+      <div class="col-md-2">{{ form.cpu_cores(class="form-control", placeholder="CPU cores") }}</div>
+      <div class="col-md-2">{{ form.ram_gb(class="form-control", placeholder="RAM GB") }}</div>
+      <div class="col-md-2">{{ form.storage_gb(class="form-control", placeholder="Storage GB") }}</div>
+      <div class="col-md-3">{{ form.operating_system(class="form-control", placeholder="Operating system") }}</div>
+      <div class="col-md-6">{{ form.description(class="form-control", placeholder="Description") }}</div>
+      <div class="col-md-3">{{ form.status(class="form-select") }}</div>
+      <div class="col-md-3"><button class="btn btn-dark w-100" type="submit">Add server</button></div>
+      {% for field in form %}{% for err in field.errors %}
+        <div class="col-12 text-danger small">{{ field.label.text }}: {{ err }}</div>
+      {% endfor %}{% endfor %}
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Name</th><th>Specs</th><th>OS</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+        {% for s in servers %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td class="small">{{ s.cpu_cores }} vCPU / {{ s.ram_gb }} GB / {{ s.storage_gb }} GB</td>
+          <td class="small">{{ s.operating_system }}</td>
+          <td><span class="badge text-bg-{{ s.status|badge_class }}">{{ s.status }}</span></td>
+          <td class="small">{{ s.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.edit_server', server_id=s.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.delete_server', server_id=s.id) }}" class="d-inline js-confirm"
+                  data-confirm="Delete {{ s.name }}? Only allowed when no pending/approved bookings reference it.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-muted">No servers. Seed the database or add one above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Confirmation text comes from a data attribute (HTML-escaped by Jinja),
+  // never interpolated into a JS string literal.
+  document.querySelectorAll("form.js-confirm").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      if (!window.confirm(f.dataset.confirm)) e.preventDefault();
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ server.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('student.servers') }}">Servers</a></li>
+  <li class="breadcrumb-item active">{{ server.name }}</li>
+</ol></nav>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h1 class="h4 mb-0">{{ server.name }}</h1>
+      <span class="badge text-bg-{{ server.status|badge_class }}">{{ server.status }}</span>
+    </div>
+    <table class="table table-sm">
+      <tr><th class="w-25">CPU cores</th><td>{{ server.cpu_cores }}</td></tr>
+      <tr><th>RAM</th><td>{{ server.ram_gb }} GB</td></tr>
+      <tr><th>Storage</th><td>{{ server.storage_gb }} GB</td></tr>
+      <tr><th>Operating system</th><td>{{ server.operating_system }}</td></tr>
+      <tr><th>Description</th><td>{{ server.description }}</td></tr>
+      <tr><th>Record created</th><td>{{ server.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>
+    </table>
+    <p class="small text-muted mb-3">This is a simulated inventory record stored in PostgreSQL; it is not a real university server.</p>
+    {% if server.status != 'maintenance' %}
+      <a class="btn btn-dark" href="{{ url_for('student.new_booking', server_id=server.id) }}">Request a booking</a>
+    {% else %}
+      <button class="btn btn-secondary" disabled>Not bookable (maintenance)</button>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

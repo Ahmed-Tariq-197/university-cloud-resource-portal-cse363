@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 text-center py-5">
+    <h1 class="display-5">University Cloud Resource Management Portal</h1>
+    <p class="lead text-muted">
+      Browse simulated computing resources, request reservations for coursework and research,
+      and track your booking status &mdash; all in one place.
+    </p>
+    <a class="btn btn-dark btn-lg mt-3" href="{{ url_for('auth.login') }}">Log in</a>
+    <p class="small text-muted mt-4">
+      Server records shown in this portal are simulated database entries used for the CSE363
+      cloud computing course project.
+    </p>
+  </div>
+</div>
+{% endblock %}

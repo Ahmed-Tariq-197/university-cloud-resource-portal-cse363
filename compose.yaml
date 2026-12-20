@@ -1,0 +1,88 @@
+# University Cloud Resource Management Portal — CSE363
+# The database remains private to the Compose network. MCP is an optional
+# service and its published host port is bound to loopback only.
+name: cloud-portal
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cloud-portal-web:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      MCP_INTERNAL_URL: http://mcp:8001/mcp
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - portal-net
+
+  # Optional CSE363 bonus service. It reuses the application image and service
+  # layer. The host port is loopback-only for the HTTPS reverse proxy.
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cloud-portal-web:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      MCP_PORT: "8001"
+    command: ["python", "-m", "bonus.mcp_server"]
+    ports:
+      - "127.0.0.1:${MCP_HOST_PORT:-8001}:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "bonus.healthcheck"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 20s
+    networks:
+      - portal-net
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-portal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-cloud_portal}
+    volumes:
+      # Local development: named Docker volume.
+      # On EC2 with a separate EBS volume (scripts/mount_ebs.sh), replace
+      # this line with the host bind mount so persistence is EBS -> host mount
+      # -> Docker bind mount -> PostgreSQL data directory:
+      # - ${PGDATA_HOST_BIND:?set in .env on EC2, e.g. /mnt/ebs-pgdata/pgdata}:/var/lib/postgresql/data
+      - portal-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-portal} -d ${POSTGRES_DB:-cloud_portal}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - portal-net
+    # No `ports:` section: PostgreSQL stays inside portal-net.
+
+volumes:
+  portal-db-data:
+
+networks:
+  portal-net:
+    driver: bridge

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ server.name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Edit server: {{ server.name }}</h1>
+<div class="card shadow-sm col-lg-7">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {% for field in form if field.type not in ('SubmitField', 'CSRFTokenField') %}
+      <div class="mb-3">
+        <label class="form-label">{{ field.label.text }}</label>
+        {{ field(class="form-control" if field.type != 'SelectField' else "form-select") }}
+        {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-dark" type="submit">Save changes</button>
+      <a class="btn btn-outline-dark" href="{{ url_for('admin.servers') }}">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

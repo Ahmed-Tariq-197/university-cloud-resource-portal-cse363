@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant | Cloud Portal{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h1 class="h3 mb-1">Cloud Portal AI Assistant</h1>
+        <p class="text-muted mb-0">Ask about available simulated resources or your own booking requests.</p>
+      </div>
+      <span class="badge text-bg-info">MCP tools</span>
+    </div>
+
+    {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <form method="post" action="{{ url_for('student.assistant') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="prompt" class="form-label fw-semibold">What would you like to do?</label>
+          <textarea id="prompt" name="prompt" class="form-control" rows="4" maxlength="3000"
+                    placeholder="For example: Find available servers with at least 4 CPU cores and 8 GB RAM, then check whether server #2 is available tomorrow from 10:00 to 12:00 UTC." required>{{ prompt }}</textarea>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">The assistant can only access your own bookings. Confirm dates and time zones.</small>
+            <button class="btn btn-primary" type="submit">Run assistant</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if answer %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-header fw-semibold">Assistant response</div>
+        <div class="card-body"><div class="mb-0" style="white-space: pre-wrap">{{ answer }}</div></div>
+      </div>
+      {% if tool_trace %}
+        <div class="card">
+          <div class="card-header fw-semibold">Tool-call trace</div>
+          <ul class="list-group list-group-flush">
+            {% for item in tool_trace %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <code>{{ item.tool }}</code>
+                <span class="badge text-bg-{{ 'success' if item.status == 'success' else 'warning' }}">{{ item.status }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <p class="small text-muted mt-4">Portal inventory is simulated. This assistant does not provision, start, or modify real EC2 instances.</p>
+  </div>
+</div>
+{% endblock %}

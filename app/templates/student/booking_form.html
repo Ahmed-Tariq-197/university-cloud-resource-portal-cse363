@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New Booking{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Booking request{% if server %} &mdash; {{ server.name }}{% endif %}</h1>
+<div class="card shadow-sm col-lg-7">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        <label class="form-label">Server</label>
+        {{ form.server_id(class="form-select") }}
+        {% for err in form.server_id.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="row mb-3">
+        <div class="col">
+          <label class="form-label">Start time (UTC)</label>
+          {{ form.start_time(class="form-control") }}
+          {% for err in form.start_time.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col">
+          <label class="form-label">End time (UTC)</label>
+          {{ form.end_time(class="form-control") }}
+          {% for err in form.end_time.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Purpose</label>
+        {{ form.purpose(class="form-control", rows="3", placeholder="e.g. Simulation for CS210 assignment") }}
+        {% for err in form.purpose.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Requirements document (optional)</label>
+        {{ form.attachment(class="form-control") }}
+        <div class="form-text">pdf, txt, csv, png, jpg &mdash; max 5 MB.</div>
+        {% for err in form.attachment.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-dark">Submit request</button>
+      <a class="btn btn-outline-dark" href="{{ url_for('student.servers') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

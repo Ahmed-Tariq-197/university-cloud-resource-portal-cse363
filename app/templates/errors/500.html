@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-6">500</h1>
+  <p class="lead">Something went wrong on our side. The details were logged; please try again.</p>
+  <a class="btn btn-outline-dark" href="{{ url_for('index') }}">Back to dashboard</a>
+</div>
+{% endblock %}

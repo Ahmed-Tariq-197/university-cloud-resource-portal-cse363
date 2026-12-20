@@ -1,0 +1,18 @@
+# University Cloud Resource Management Portal — EC2/EBS override
+#
+# Usage on EC2 (EBS-backed persistence, R4):
+#   docker compose -f compose.yaml -f compose.ec2.yaml up -d
+#
+# Replaces the local named volume with a host bind mount backed by the EBS
+# data volume. Data path: EBS volume -> /mnt/ebs-pgdata (scripts/mount_ebs.sh)
+# -> ${PGDATA_HOST_BIND} bind mount -> container /var/lib/postgresql/data.
+#
+# SAFETY: scripts/check_ebs_mount.sh (called by deploy.sh) refuses to start
+# this stack unless the EBS filesystem is actually mounted; otherwise Docker
+# would silently create an empty PGDATA on the EC2 root volume.
+#
+# Requires Docker Compose v2.24+ (supports the !override merge tag).
+services:
+  db:
+    volumes: !override
+      - ${PGDATA_HOST_BIND:?Set PGDATA_HOST_BIND=/mnt/ebs-pgdata/pgdata in .env on EC2}:/var/lib/postgresql/data

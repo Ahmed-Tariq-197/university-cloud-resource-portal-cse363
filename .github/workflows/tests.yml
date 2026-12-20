@@ -1,0 +1,45 @@
+name: Tests
+
+permissions:
+  contents: read
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: portal
+          POSTGRES_PASSWORD: portal-test-only
+          POSTGRES_DB: cloud_portal_test
+        ports:
+          - 5439:5432
+        options: >-
+          --health-cmd "pg_isready -U portal -d cloud_portal_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg2://portal:portal-test-only@127.0.0.1:5439/cloud_portal_test
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Compile application and bonus modules
+        run: python -m compileall -q app bonus bonus_tests tests
+      - name: Run bonus and core tests
+        run: python -m pytest -q bonus_tests tests
